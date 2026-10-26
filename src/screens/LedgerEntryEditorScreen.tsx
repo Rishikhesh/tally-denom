@@ -280,7 +280,7 @@ export default function LedgerEntryEditorScreen() {
               AVAILABLE ON HAND
             </span>
             <DenomLine counts={availableForOut} emphasis="destructive" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-text)]">
               Red = drawer over-spent on that denom · use exchange to balance
             </span>
           </div>

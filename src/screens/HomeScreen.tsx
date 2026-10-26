@@ -24,13 +24,7 @@ import { useNavStore } from "@/hooks/useNavStore";
 import {
   denomInventory,
   netBalance,
-  sumLedgerDenoms,
-  sumLedgerIn,
-  sumLedgerOut,
-  sumSpendDenoms,
-  sumSpends,
-  sumUnverified,
-  sumVerified,
+  sumCashUnverified,
   sumVoucherDenoms,
 } from "@/lib/balances";
 
@@ -46,27 +40,15 @@ export default function HomeScreen() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [activeExchange, setActiveExchange] = useState<Exchange | null>(null);
 
-  const verified = sumVerified(vouchers);
-  const unverified = sumUnverified(vouchers);
-  const ledger = sumLedgerIn(ledgerEntries) - sumLedgerOut(ledgerEntries);
-  const spent = sumSpends(spends);
+  const unverified = sumCashUnverified(vouchers);
   // Exchanges contribute 0 to net by rule; no need to pass through.
   const net = netBalance(vouchers, spends, [], ledgerEntries);
 
   // Per-bucket denom maps for the hero.
-  const verifiedDenoms = useMemo(
-    () => sumVoucherDenoms(vouchers.filter((v) => v.verified)),
-    [vouchers],
-  );
   const unverifiedDenoms = useMemo(
-    () => sumVoucherDenoms(vouchers.filter((v) => !v.verified)),
+    () => sumVoucherDenoms(vouchers.filter((v) => !v.cashVerified)),
     [vouchers],
   );
-  const ledgerDenoms = useMemo(
-    () => sumLedgerDenoms(ledgerEntries),
-    [ledgerEntries],
-  );
-  const spentDenoms = useMemo(() => sumSpendDenoms(spends), [spends]);
   const netDenoms = useMemo(
     () => denomInventory(vouchers, spends, [], ledgerEntries, exchanges),
     [vouchers, spends, ledgerEntries, exchanges],
@@ -242,15 +224,9 @@ export default function HomeScreen() {
 
       <div className="flex-1 overflow-y-auto">
         <BalanceHero
-          verified={verified}
           unverified={unverified}
-          ledger={ledger}
-          spent={spent}
           net={net}
-          verifiedDenoms={verifiedDenoms}
           unverifiedDenoms={unverifiedDenoms}
-          ledgerDenoms={ledgerDenoms}
-          spentDenoms={spentDenoms}
           netDenoms={netDenoms}
         />
 

@@ -123,11 +123,11 @@ export function DenomRow({ denom, count, onChange, max }: Props) {
       </div>
 
       <div className="ml-auto flex flex-col items-end gap-0.5">
-        <span className="font-mono text-sm tabular-nums text-[var(--color-text-muted)]">
+        <span className="font-mono text-base tabular-nums text-[var(--color-text)]">
           ₹{subtotal.toLocaleString("en-IN")}
         </span>
         {hasCap && (
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
+          <span className="font-mono text-xs font-medium tabular-nums tracking-[0.08em] text-[var(--color-text)]">
             {count} / {max}
           </span>
         )}

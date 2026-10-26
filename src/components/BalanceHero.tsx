@@ -5,15 +5,9 @@ import { cn } from "@/lib/utils";
 import { DenomTally } from "./DenomTally";
 
 interface Props {
-  verified: number;
   unverified: number;
-  ledger: number;
-  spent: number;
   net: number;
-  verifiedDenoms: DenomCounts;
   unverifiedDenoms: DenomCounts;
-  ledgerDenoms: DenomCounts;
-  spentDenoms: DenomCounts;
   netDenoms: DenomCounts;
 }
 
@@ -72,23 +66,12 @@ function ExpandableRow({
 }
 
 export function BalanceHero({
-  verified,
   unverified,
-  ledger,
-  spent,
   net,
-  verifiedDenoms,
   unverifiedDenoms,
-  ledgerDenoms,
-  spentDenoms,
   netDenoms,
 }: Props) {
-  const [open, setOpen] = useState({
-    verified: false,
-    unverified: false,
-    ledger: false,
-    spent: false,
-  });
+  const [open, setOpen] = useState(false);
 
   return (
     <section className="flex flex-col gap-4 px-5 py-5">
@@ -108,37 +91,14 @@ export function BalanceHero({
         <DenomTally counts={netDenoms} />
       </div>
 
-      {/* Breakdown — expandable rows, each reveals its denom tally. Funds are
-          folded into VERIFIED (a direct fund add is a verified inflow); the
-          LEDGER row holds the net of in − out across all ledgers. */}
+      {/* Cash not yet counted — expands to its denom tally. */}
       <div className="flex flex-col">
         <ExpandableRow
-          label="VERIFIED"
-          value={verified}
-          counts={verifiedDenoms}
-          expanded={open.verified}
-          onToggle={() => setOpen((o) => ({ ...o, verified: !o.verified }))}
-        />
-        <ExpandableRow
-          label="UNVERIFIED"
+          label="UNVERIFIED CASH"
           value={unverified}
           counts={unverifiedDenoms}
-          expanded={open.unverified}
-          onToggle={() => setOpen((o) => ({ ...o, unverified: !o.unverified }))}
-        />
-        <ExpandableRow
-          label="LEDGER"
-          value={ledger}
-          counts={ledgerDenoms}
-          expanded={open.ledger}
-          onToggle={() => setOpen((o) => ({ ...o, ledger: !o.ledger }))}
-        />
-        <ExpandableRow
-          label="SPENT"
-          value={spent}
-          counts={spentDenoms}
-          expanded={open.spent}
-          onToggle={() => setOpen((o) => ({ ...o, spent: !o.spent }))}
+          expanded={open}
+          onToggle={() => setOpen((o) => !o)}
         />
       </div>
     </section>

@@ -4,6 +4,7 @@ export interface Voucher {
   total: number;
   denoms: DenomCounts;
   verified: boolean;
+  cashVerified?: boolean;
   routeId: string;
 }
 
@@ -40,6 +41,12 @@ export function sumVerified(vs: Voucher[]): number {
 export function sumUnverified(vs: Voucher[]): number {
   let s = 0;
   for (const v of vs) if (!v.verified) s += v.total;
+  return s;
+}
+
+export function sumCashUnverified(vs: Voucher[]): number {
+  let s = 0;
+  for (const v of vs) if (!v.cashVerified) s += v.total;
   return s;
 }
 
