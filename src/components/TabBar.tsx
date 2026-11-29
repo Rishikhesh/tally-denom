@@ -27,7 +27,7 @@ export function TabBar({ active, onChange, isAdmin = false }: Props) {
   return (
     <nav
       aria-label="Primary navigation"
-      className="absolute inset-x-0 z-40 flex border-t border-[var(--color-border-strong)] bg-[var(--color-bg)]"
+      className="tab-bar absolute inset-x-0 z-40 flex border-t border-[var(--color-border-strong)] bg-[var(--color-bg)]"
       style={{
         bottom: "var(--tab-safe-bottom)",
         height: "var(--tab-bar-height)",

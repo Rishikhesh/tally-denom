@@ -61,7 +61,8 @@ function syncAppViewport() {
   const previousLayoutHeight = lastLayoutHeight || rawLayoutHeight;
   const keyboardLikelyOpen = isTextInputFocused() && visibleHeight < previousLayoutHeight - KEYBOARD_SHRINK_THRESHOLD;
   const layoutHeight = keyboardLikelyOpen ? previousLayoutHeight : rawLayoutHeight;
-  const appHeight = keyboardLikelyOpen ? layoutHeight : visibleHeight;
+  // Shrink to the visible area so nothing (sheets, forms) sits under the keyboard.
+  const appHeight = visibleHeight;
   const bottomOcclusion = keyboardLikelyOpen ? 0 : Math.max(0, rawLayoutHeight - visibleHeight - offsetTop);
 
   lastLayoutHeight = layoutHeight;
@@ -72,8 +73,19 @@ function syncAppViewport() {
   if (keyboardLikelyOpen) scrollFocusedInputIntoView(viewport);
 }
 
+// Tap anywhere that isn't a text field → dismiss the keyboard.
+function blurOnOutsideTap(e: PointerEvent) {
+  const input = focusedTextInput();
+  if (!input) return;
+  const target = e.target as Element | null;
+  if (target?.closest("input, textarea, select, label, [contenteditable='true']")) return;
+  input.blur();
+}
+
 export function installAppViewportSync() {
   if (typeof window === "undefined") return;
+
+  document.addEventListener("pointerdown", blurOnOutsideTap);
 
   let frame = 0;
   const scheduleSync = () => {

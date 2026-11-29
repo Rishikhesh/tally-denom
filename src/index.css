@@ -174,6 +174,14 @@ button:focus {
   scrollbar-color: var(--color-border) transparent;
 }
 
+/* Keyboard up: the shell shrinks to the visible area; drop the tab bar. */
+html[data-keyboard-open="true"] {
+  --tab-bar-height: 0px;
+}
+html[data-keyboard-open="true"] .tab-bar {
+  display: none;
+}
+
 /* ── App-shell phone canvas (ported from zap, recolored to brutalist tokens) ── */
 .app-shell-wrap {
   height: var(--app-viewport-height, 100vh);

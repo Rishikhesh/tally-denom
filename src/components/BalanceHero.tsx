@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-import type { DenomCounts } from "@/lib/denoms";
+import { emptyDenoms, type DenomCounts } from "@/lib/denoms";
 import { cn } from "@/lib/utils";
 import { DenomTally } from "./DenomTally";
 
@@ -71,7 +71,14 @@ export function BalanceHero({
   unverifiedDenoms,
   netDenoms,
 }: Props) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<"unverified" | "coins" | null>(null);
+  const toggle = (k: "unverified" | "coins") =>
+    setOpen((o) => (o === k ? null : k));
+
+  // ₹1 is the only coin-only denom; keep it out of the NET headline.
+  const coins = netDenoms[1];
+  const notesDenoms = { ...netDenoms, 1: 0 };
+  const coinDenoms = { ...emptyDenoms(), 1: coins };
 
   return (
     <section className="flex flex-col gap-4 px-5 py-5">
@@ -81,14 +88,14 @@ export function BalanceHero({
       <div className="flex flex-col gap-1 border-b-2 border-[var(--color-border-strong)] pb-4">
         <span className="eyebrow">NET</span>
         <span className="break-words font-display text-[44px] font-medium leading-[1.05] tracking-tight tabular-nums text-[var(--color-text)]">
-          ₹ {formatINR(net)}
+          ₹ {formatINR(net - coins)}
         </span>
       </div>
 
       {/* On-hand denom breakdown — always visible. */}
       <div className="flex flex-col gap-2">
-        <span className="eyebrow">NOTES &amp; COINS ON HAND</span>
-        <DenomTally counts={netDenoms} />
+        <span className="eyebrow">NOTES ON HAND</span>
+        <DenomTally counts={notesDenoms} />
       </div>
 
       {/* Cash not yet counted — expands to its denom tally. */}
@@ -97,8 +104,15 @@ export function BalanceHero({
           label="UNVERIFIED CASH"
           value={unverified}
           counts={unverifiedDenoms}
-          expanded={open}
-          onToggle={() => setOpen((o) => !o)}
+          expanded={open === "unverified"}
+          onToggle={() => toggle("unverified")}
+        />
+        <ExpandableRow
+          label="COINS"
+          value={coins}
+          counts={coinDenoms}
+          expanded={open === "coins"}
+          onToggle={() => toggle("coins")}
         />
       </div>
     </section>
