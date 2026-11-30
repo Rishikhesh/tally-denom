@@ -3,7 +3,6 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
-  Plus,
   Search,
   Settings,
   Wallet,
@@ -11,10 +10,8 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BottomSheet, Loader, SettingsDialog } from "@/components";
-import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import {
-  createRoute,
   useAllSpends,
   useAllVouchers,
   useRoutes,
@@ -23,7 +20,6 @@ import { useNavStore } from "@/hooks/useNavStore";
 import { spentByVoucher } from "@/lib/balances";
 import { formatDate, formatTime } from "@/lib/date";
 
-const NAME_MAX = 60;
 const RECENT_LIMIT = 40;
 
 function formatINR(n: number): string {
@@ -34,7 +30,7 @@ function formatINR(n: number): string {
 }
 
 export default function EntryScreen() {
-  const { user, loading } = useAuth();
+  const { loading } = useAuth();
   const routes = useRoutes();
   const vouchers = useAllVouchers();
   const allSpends = useAllSpends();
@@ -43,21 +39,13 @@ export default function EntryScreen() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [creating, setCreating] = useState(false);
-  const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const searchRef = useRef<HTMLInputElement>(null);
-  const createRef = useRef<HTMLInputElement>(null);
 
   // Focus with preventScroll so opening the sheet doesn't yank the page.
   useEffect(() => {
-    if (sheetOpen && !creating) searchRef.current?.focus({ preventScroll: true });
-  }, [sheetOpen, creating]);
-  useEffect(() => {
-    if (sheetOpen && creating) createRef.current?.focus({ preventScroll: true });
-  }, [sheetOpen, creating]);
+    if (sheetOpen) searchRef.current?.focus({ preventScroll: true });
+  }, [sheetOpen]);
 
   const routeNameMap = useMemo(() => {
     const m = new Map<string, string>();
@@ -116,9 +104,6 @@ export default function EntryScreen() {
 
   function openSheet() {
     setQuery("");
-    setCreating(false);
-    setDraft("");
-    setError(null);
     setSheetOpen(true);
   }
   function closeSheet() {
@@ -133,30 +118,6 @@ export default function EntryScreen() {
       name: "voucher-detail",
       params: { routeId: v.routeId, voucherId: v.id, source: "entry" },
     });
-  }
-
-  async function submitCreate() {
-    if (!user) return;
-    const name = draft.trim();
-    if (!name) {
-      setError("Name is required");
-      return;
-    }
-    if (name.length > NAME_MAX) {
-      setError(`Name must be ${NAME_MAX} characters or fewer`);
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      const id = await createRoute(user.uid, { name });
-      closeSheet();
-      useNavStore.getState().go({ name: "route", params: { routeId: id } });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to create route");
-    } finally {
-      setBusy(false);
-    }
   }
 
   if (loading) {
@@ -316,56 +277,6 @@ export default function EntryScreen() {
             </div>
 
             <div className="flex flex-col gap-2 border-b border-[var(--color-border)] px-5 py-3">
-              {creating ? (
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-stretch gap-0">
-                    <Input
-                      ref={createRef}
-                      type="text"
-                      maxLength={NAME_MAX}
-                      value={draft}
-                      placeholder="Route name"
-                      onChange={(e) => setDraft(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          void submitCreate();
-                        }
-                        if (e.key === "Escape") {
-                          e.preventDefault();
-                          setCreating(false);
-                        }
-                      }}
-                      disabled={busy}
-                      aria-label="New route name"
-                      className="h-11 flex-1 border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 text-sm text-[var(--color-text)] shadow-none focus-visible:ring-0"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => void submitCreate()}
-                      disabled={busy || draft.trim().length === 0}
-                      aria-label="Create route"
-                      className="flex h-11 w-11 items-center justify-center border border-l-0 border-[var(--color-border-strong)] bg-[var(--color-accent)] text-[var(--color-accent-ink)] disabled:opacity-40"
-                    >
-                      <Check size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCreating(false)}
-                      disabled={busy}
-                      aria-label="Cancel"
-                      className="flex h-11 w-11 items-center justify-center border border-l-0 border-[var(--color-border-strong)] bg-[var(--color-bg)] text-[var(--color-text)]"
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                  {error && (
-                    <span className="font-mono text-xs text-[var(--color-destructive)]">
-                      {error}
-                    </span>
-                  )}
-                </div>
-              ) : (
                 <div className="flex items-stretch gap-2">
                   <div className="flex h-10 flex-1 items-center gap-2 border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3">
                     <Search
@@ -393,20 +304,7 @@ export default function EntryScreen() {
                       </button>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setError(null);
-                      setDraft("");
-                      setCreating(true);
-                    }}
-                    aria-label="Create route"
-                    className="flex h-10 w-10 items-center justify-center border border-[var(--color-border-strong)] bg-[var(--color-accent)] text-[var(--color-accent-ink)] active:translate-y-px"
-                  >
-                    <Plus size={16} />
-                  </button>
                 </div>
-              )}
             </div>
 
             <div className="flex-1 overflow-y-auto px-5 py-3">
@@ -414,7 +312,7 @@ export default function EntryScreen() {
                 <div className="flex flex-col items-center gap-1 py-8">
                   <div className="eyebrow">00 / EMPTY</div>
                   <p className="text-sm text-[var(--color-text-muted)]">
-                    {q ? "No routes match." : "No routes yet. Tap + to create."}
+                    {q ? "No routes match." : "No routes yet. An admin can add one in Settings."}
                   </p>
                 </div>
               ) : (

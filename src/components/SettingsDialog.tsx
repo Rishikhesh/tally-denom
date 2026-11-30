@@ -3,6 +3,7 @@ import {
   LogOut,
   Moon,
   Pencil,
+  Plus,
   ShieldCheck,
   ShieldOff,
   Sun,
@@ -18,12 +19,15 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useAdminStore } from "@/hooks/useAdminStore";
+import { useAuth } from "@/hooks/useAuth";
+import { createRoute } from "@/hooks/useData";
 import { useNavStore } from "@/hooks/useNavStore";
 import { useOperatorStore } from "@/hooks/useOperatorStore";
 import { useTheme } from "@/hooks/useTheme";
 import { signOut } from "@/lib/auth";
 
 const NAME_MAX = 40;
+const ROUTE_MAX = 60;
 
 interface Props {
   open: boolean;
@@ -45,6 +49,31 @@ export function SettingsDialog({ open, onOpenChange }: Props) {
   const [nameEditing, setNameEditing] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
   const [nameError, setNameError] = useState<string | null>(null);
+
+  const { user } = useAuth();
+  const [routeDraft, setRouteDraft] = useState("");
+  const [routeBusy, setRouteBusy] = useState(false);
+  const [routeMsg, setRouteMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function addRoute() {
+    const name = routeDraft.trim();
+    if (!user || !name) return;
+    if (name.length > ROUTE_MAX) {
+      setRouteMsg({ ok: false, text: `Name must be ${ROUTE_MAX} characters or fewer` });
+      return;
+    }
+    setRouteBusy(true);
+    setRouteMsg(null);
+    try {
+      await createRoute(user.uid, { name });
+      setRouteDraft("");
+      setRouteMsg({ ok: true, text: `Added "${name}"` });
+    } catch (e) {
+      setRouteMsg({ ok: false, text: e instanceof Error ? e.message : "Failed to create route" });
+    } finally {
+      setRouteBusy(false);
+    }
+  }
 
   function resetPw() {
     setPwOpen(false);
@@ -78,6 +107,8 @@ export function SettingsDialog({ open, onOpenChange }: Props) {
     if (!next) {
       resetPw();
       resetName();
+      setRouteDraft("");
+      setRouteMsg(null);
     }
     onOpenChange(next);
   }
@@ -182,6 +213,51 @@ export function SettingsDialog({ open, onOpenChange }: Props) {
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
         </div>
+
+        {/* Routes — admin only */}
+        {isAdmin && (
+          <div className="flex flex-col gap-2 border-t border-[var(--color-border)] py-3">
+            <div className="eyebrow">ADD ROUTE</div>
+            <div className="flex items-stretch">
+              <Input
+                type="text"
+                maxLength={ROUTE_MAX}
+                value={routeDraft}
+                onChange={(e) => {
+                  setRouteDraft(e.target.value);
+                  setRouteMsg(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") void addRoute();
+                }}
+                disabled={routeBusy}
+                placeholder="Route name"
+                aria-label="New route name"
+                className="h-11 flex-1 border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 text-base text-[var(--color-text)] shadow-none focus-visible:ring-0"
+              />
+              <button
+                type="button"
+                onClick={() => void addRoute()}
+                disabled={routeBusy || routeDraft.trim().length === 0}
+                aria-label="Add route"
+                className="flex h-11 w-11 items-center justify-center border border-l-0 border-[var(--color-border-strong)] bg-[var(--color-accent)] text-[var(--color-accent-ink)] disabled:opacity-40"
+              >
+                <Plus size={16} />
+              </button>
+            </div>
+            {routeMsg && (
+              <span
+                className={
+                  routeMsg.ok
+                    ? "font-mono text-xs text-[var(--color-text-muted)]"
+                    : "font-mono text-xs text-[var(--color-destructive)]"
+                }
+              >
+                {routeMsg.text}
+              </span>
+            )}
+          </div>
+        )}
 
         {/* Admin mode */}
         <div className="flex flex-col gap-2 border-t border-b border-[var(--color-border)] py-3">

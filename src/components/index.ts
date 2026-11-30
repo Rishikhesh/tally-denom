@@ -17,7 +17,6 @@ export { BalanceHero } from "./BalanceHero";
 export { VoucherRow } from "./VoucherRow";
 export { SpendRow } from "./SpendRow";
 export { FundRow } from "./FundRow";
-export { RoutePicker } from "./RoutePicker";
 export { DateRangeSheet } from "./DateRangeSheet";
 export { ExchangeDetailSheet } from "./ExchangeDetailSheet";
 export { ActivityRow } from "./ActivityRow";
