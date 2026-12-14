@@ -32,6 +32,7 @@ const LedgerEntryDetailScreen = lazy(
 const ExchangeEditorScreen = lazy(
   () => import("@/screens/ExchangeEditorScreen"),
 );
+const StatementScreen = lazy(() => import("@/screens/StatementScreen"));
 const SignInScreen = lazy(() => import("@/screens/SignInScreen"));
 const NameGateScreen = lazy(() => import("@/screens/NameGateScreen"));
 
@@ -136,6 +137,8 @@ export default function App() {
           return <ExchangeEditorScreen />;
         case "activity":
           return <ActivityScreen />;
+        case "statement":
+          return <StatementScreen />;
         default:
           break;
       }

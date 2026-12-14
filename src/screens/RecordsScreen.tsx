@@ -1,5 +1,5 @@
 import Fuse from "fuse.js";
-import { ArrowLeftRight, Search, X } from "lucide-react";
+import { ArrowLeftRight, FileText, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   ExchangeDetailSheet,
@@ -171,9 +171,19 @@ export default function RecordsScreen() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="border-b border-[var(--color-border-strong)] bg-[var(--color-bg)] px-5 py-4">
-        <div className="eyebrow">02 / RECORDS</div>
-        <h1 className="font-display text-xl">Records</h1>
+      <header className="flex items-center justify-between border-b border-[var(--color-border-strong)] bg-[var(--color-bg)] px-5 py-4">
+        <div>
+          <div className="eyebrow">02 / RECORDS</div>
+          <h1 className="font-display text-xl">Records</h1>
+        </div>
+        <button
+          type="button"
+          onClick={() => useNavStore.getState().go({ name: "statement" })}
+          className="flex h-9 items-center gap-1.5 border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-text)] active:bg-[var(--color-surface)]"
+        >
+          <FileText size={14} />
+          Statement
+        </button>
       </header>
 
       <div className="border-b border-[var(--color-border)] px-5 py-3">
