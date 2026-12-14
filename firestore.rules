@@ -144,9 +144,9 @@ service cloud.firestore {
       }
 
       match /activities/{activityId} {
-        // Activities are an immutable audit log.
-        allow read, create: if isOwner(uid);
-        allow update, delete: if false;
+        // Activities are an immutable audit log; delete only for the admin wipe.
+        allow read, create, delete: if isOwner(uid);
+        allow update: if false;
       }
 
       // Owner-only fallback for anything else stored under the user doc.

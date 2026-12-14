@@ -7,6 +7,7 @@ import {
   ShieldCheck,
   ShieldOff,
   Sun,
+  Trash2,
 } from "lucide-react";
 import { useState } from "react";
 import {
@@ -18,9 +19,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { useAdminStore } from "@/hooks/useAdminStore";
+import { isAdminPassword, useAdminStore } from "@/hooks/useAdminStore";
 import { useAuth } from "@/hooks/useAuth";
-import { createRoute } from "@/hooks/useData";
+import { clearAllData, createRoute } from "@/hooks/useData";
 import { useNavStore } from "@/hooks/useNavStore";
 import { useOperatorStore } from "@/hooks/useOperatorStore";
 import { useTheme } from "@/hooks/useTheme";
@@ -75,6 +76,36 @@ export function SettingsDialog({ open, onOpenChange }: Props) {
     }
   }
 
+  const [wipeOpen, setWipeOpen] = useState(false);
+  const [wipePw, setWipePw] = useState("");
+  const [wipeBusy, setWipeBusy] = useState(false);
+  const [wipeMsg, setWipeMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  function resetWipe() {
+    setWipeOpen(false);
+    setWipePw("");
+    setWipeMsg(null);
+  }
+  async function submitWipe() {
+    if (!user) return;
+    if (!isAdminPassword(wipePw)) {
+      setWipeMsg({ ok: false, text: "Wrong password" });
+      return;
+    }
+    setWipeBusy(true);
+    setWipeMsg(null);
+    try {
+      const n = await clearAllData(user.uid);
+      setWipeOpen(false);
+      setWipePw("");
+      setWipeMsg({ ok: true, text: `Deleted ${n} records` });
+    } catch (e) {
+      setWipeMsg({ ok: false, text: e instanceof Error ? e.message : "Failed to clear data" });
+    } finally {
+      setWipeBusy(false);
+    }
+  }
+
   function resetPw() {
     setPwOpen(false);
     setPw("");
@@ -109,6 +140,7 @@ export function SettingsDialog({ open, onOpenChange }: Props) {
       resetName();
       setRouteDraft("");
       setRouteMsg(null);
+      resetWipe();
     }
     onOpenChange(next);
   }
@@ -254,6 +286,82 @@ export function SettingsDialog({ open, onOpenChange }: Props) {
                 }
               >
                 {routeMsg.text}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Clear all data — admin only, re-asks the password */}
+        {isAdmin && (
+          <div className="flex flex-col gap-2 border-t border-[var(--color-border)] py-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="eyebrow">CLEAR ALL DATA</div>
+                <div className="text-sm text-[var(--color-text-muted)]">
+                  Deletes every route, voucher, spend and record.
+                </div>
+              </div>
+              {!wipeOpen && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWipeOpen(true);
+                    setWipeMsg(null);
+                  }}
+                  className="flex h-10 shrink-0 items-center gap-1.5 border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-text)] active:bg-[var(--color-surface)]"
+                >
+                  <Trash2 size={14} />
+                  Clear
+                </button>
+              )}
+            </div>
+            {wipeOpen && (
+              <div className="flex flex-col gap-2">
+                <Input
+                  type="password"
+                  value={wipePw}
+                  onChange={(e) => {
+                    setWipePw(e.target.value);
+                    setWipeMsg(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") void submitWipe();
+                  }}
+                  disabled={wipeBusy}
+                  placeholder="Admin password"
+                  aria-label="Admin password to clear data"
+                  className="h-11 border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 text-base text-[var(--color-text)] shadow-none focus-visible:ring-0"
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={resetWipe}
+                    disabled={wipeBusy}
+                    className="h-10 flex-1 border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-4 text-sm font-semibold text-[var(--color-text)]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void submitWipe()}
+                    disabled={wipeBusy || wipePw.length === 0}
+                    className="flex h-10 flex-1 items-center justify-center gap-2 border border-[var(--color-destructive)] bg-[var(--color-destructive)] px-4 text-sm font-semibold text-white disabled:opacity-40"
+                  >
+                    <Trash2 size={14} />
+                    {wipeBusy ? "Deleting…" : "Delete everything"}
+                  </button>
+                </div>
+              </div>
+            )}
+            {wipeMsg && (
+              <span
+                className={
+                  wipeMsg.ok
+                    ? "font-mono text-xs text-[var(--color-text-muted)]"
+                    : "font-mono text-xs text-[var(--color-destructive)]"
+                }
+              >
+                {wipeMsg.text}
               </span>
             )}
           </div>

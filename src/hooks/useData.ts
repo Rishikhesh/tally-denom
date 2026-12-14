@@ -829,6 +829,36 @@ function newRef(col: ReturnType<typeof collection>): DocumentReference {
   return doc(col);
 }
 
+// ── Wipe ───────────────────────────────────────────────────────────────
+
+// activities first: if the rules refuse its delete, nothing else is touched.
+const USER_COLLECTIONS = [
+  "activities",
+  "routes",
+  "vouchers",
+  "spends",
+  "funds",
+  "ledgers",
+  "ledgerEntries",
+  "exchanges",
+] as const;
+
+/** Permanently deletes every doc under the user's collections. Admin only (UI-gated). */
+export async function clearAllData(uid: string): Promise<number> {
+  let deleted = 0;
+  for (const name of USER_COLLECTIONS) {
+    const snap = await getDocs(collection(db, "users", uid, name));
+    // Firestore batches cap at 500 writes.
+    for (let i = 0; i < snap.docs.length; i += 500) {
+      const batch = writeBatch(db);
+      for (const d of snap.docs.slice(i, i + 500)) batch.delete(d.ref);
+      await batch.commit();
+    }
+    deleted += snap.size;
+  }
+  return deleted;
+}
+
 // ── Routes ─────────────────────────────────────────────────────────────
 
 export async function createRoute(

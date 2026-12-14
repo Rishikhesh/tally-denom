@@ -5,6 +5,10 @@ import { create } from "zustand";
 const ADMIN_PASSWORD = "admin-thiru-open";
 const STORAGE_KEY = "tally.admin";
 
+export function isAdminPassword(password: string): boolean {
+  return password.trim() === ADMIN_PASSWORD;
+}
+
 function readInitial(): boolean {
   if (typeof window === "undefined") return false;
   try {
@@ -24,7 +28,7 @@ interface AdminState {
 export const useAdminStore = create<AdminState>((set) => ({
   isAdmin: readInitial(),
   enable: (password) => {
-    if (password.trim() !== ADMIN_PASSWORD) return false;
+    if (!isAdminPassword(password)) return false;
     try {
       window.localStorage.setItem(STORAGE_KEY, "1");
     } catch {
