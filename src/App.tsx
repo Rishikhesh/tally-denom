@@ -6,7 +6,7 @@ import {
   TabBar,
   type TabId,
 } from "@/components";
-import { useAdminStore } from "@/hooks/useAdminStore";
+import { isAdminEmail, useAdminStore } from "@/hooks/useAdminStore";
 import { useAuth } from "@/hooks/useAuth";
 import { useOperatorStore } from "@/hooks/useOperatorStore";
 import { type NavEntry, useNavStore } from "@/hooks/useNavStore";
@@ -58,6 +58,11 @@ export default function App() {
   const tab = useNavStore((s) => s.tab);
   const stack = useNavStore((s) => s.stack);
   const top: NavEntry | undefined = stack[stack.length - 1];
+
+  // Admin-listed Google accounts get admin automatically.
+  useEffect(() => {
+    if (isAdminEmail(user?.email)) useAdminStore.getState().grant();
+  }, [user?.email]);
 
   // Non-admins live on the Entry tab — snap back if an admin tab is somehow
   // active (e.g. admin mode was just disabled).

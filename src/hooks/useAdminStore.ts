@@ -5,6 +5,14 @@ import { create } from "zustand";
 const ADMIN_PASSWORD = "admin-thiru-open";
 const STORAGE_KEY = "tally.admin";
 
+// Google accounts that are admin without typing the password. Each still has
+// its own separate data (Firestore is scoped per account).
+const ADMIN_EMAILS = ["sugarcanehutt@gmail.com"];
+
+export function isAdminEmail(email: string | null | undefined): boolean {
+  return !!email && ADMIN_EMAILS.includes(email.toLowerCase());
+}
+
 export function isAdminPassword(password: string): boolean {
   return password.trim() === ADMIN_PASSWORD;
 }
@@ -22,6 +30,8 @@ interface AdminState {
   isAdmin: boolean;
   /** Returns true if the password matched and admin mode was enabled. */
   enable: (password: string) => boolean;
+  /** Turn admin on without a password (used for ADMIN_EMAILS). */
+  grant: () => void;
   disable: () => void;
 }
 
@@ -29,13 +39,16 @@ export const useAdminStore = create<AdminState>((set) => ({
   isAdmin: readInitial(),
   enable: (password) => {
     if (!isAdminPassword(password)) return false;
+    useAdminStore.getState().grant();
+    return true;
+  },
+  grant: () => {
     try {
       window.localStorage.setItem(STORAGE_KEY, "1");
     } catch {
       /* ignore persistence failure */
     }
     set({ isAdmin: true });
-    return true;
   },
   disable: () => {
     try {

@@ -834,7 +834,6 @@ function newRef(col: ReturnType<typeof collection>): DocumentReference {
 // activities first: if the rules refuse its delete, nothing else is touched.
 const USER_COLLECTIONS = [
   "activities",
-  "routes",
   "vouchers",
   "spends",
   "funds",
@@ -843,7 +842,10 @@ const USER_COLLECTIONS = [
   "exchanges",
 ] as const;
 
-/** Permanently deletes every doc under the user's collections. Admin only (UI-gated). */
+/**
+ * Permanently deletes every doc under the user's collections except routes,
+ * which are kept with their voucher counts reset. Admin only (UI-gated).
+ */
 export async function clearAllData(uid: string): Promise<number> {
   let deleted = 0;
   for (const name of USER_COLLECTIONS) {
@@ -855,6 +857,13 @@ export async function clearAllData(uid: string): Promise<number> {
       await batch.commit();
     }
     deleted += snap.size;
+  }
+  // Routes stay; their vouchers are gone, so zero the denormalised count.
+  const routes = await getDocs(routesCol(uid));
+  for (let i = 0; i < routes.docs.length; i += 500) {
+    const batch = writeBatch(db);
+    for (const d of routes.docs.slice(i, i + 500)) batch.update(d.ref, { voucherCount: 0 });
+    await batch.commit();
   }
   return deleted;
 }

@@ -298,7 +298,7 @@ export function SettingsDialog({ open, onOpenChange }: Props) {
               <div>
                 <div className="eyebrow">CLEAR ALL DATA</div>
                 <div className="text-sm text-[var(--color-text-muted)]">
-                  Deletes every route, voucher, spend and record.
+                  Deletes every voucher, spend, ledger and record. Routes are kept.
                 </div>
               </div>
               {!wipeOpen && (

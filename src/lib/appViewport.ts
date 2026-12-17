@@ -73,8 +73,11 @@ function syncAppViewport() {
   if (keyboardLikelyOpen) scrollFocusedInputIntoView(viewport);
 }
 
-// Tap anywhere that isn't a text field → dismiss the keyboard.
-function blurOnOutsideTap(e: PointerEvent) {
+// Tap anywhere that isn't a text field → dismiss the keyboard. Runs on
+// `click` (after the tapped element's own handler), not `pointerdown`:
+// blurring mid-tap closes the keyboard, the layout grows, and the tap's
+// click lands on whatever slid under the finger instead of the list row.
+function blurOnOutsideTap(e: MouseEvent) {
   const input = focusedTextInput();
   if (!input) return;
   const target = e.target as Element | null;
@@ -85,7 +88,7 @@ function blurOnOutsideTap(e: PointerEvent) {
 export function installAppViewportSync() {
   if (typeof window === "undefined") return;
 
-  document.addEventListener("pointerdown", blurOnOutsideTap);
+  document.addEventListener("click", blurOnOutsideTap);
 
   let frame = 0;
   const scheduleSync = () => {
